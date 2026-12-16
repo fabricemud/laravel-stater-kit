@@ -1,1 +1,1 @@
-# Application de gestion scolaire en interne
+# Laravel starter kit
