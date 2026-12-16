@@ -2,9 +2,9 @@ name: tests
 
 on:
   push:
-    branches: [ main, develop ]
+    branches: [ main, develop, develop/* ]
   pull_request:
-    branches: [ main, develop ]
+    branches: [ main, develop, develop/* ]
 
 jobs:
   phpunit:
@@ -14,6 +14,7 @@ jobs:
     strategy:
       matrix:
         php: ['8.4', '8.5', '8.6']
+        node: ['21', '22']
 
     steps:
       - name: Checkout du code
@@ -26,6 +27,20 @@ jobs:
 
       - name: Installation des dépendances Composer
         run: composer install --prefer-dist --no-progress --no-interaction
+      
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
 
+      - name: Installation des dépendances nodejs
+        run: npm install
+
+      # 3. Mise à jour des dépendances
+      - name: Update Composer dependencies
+        run: composer update --no-interaction --prefer-dist --no-progress
+
+      - name: Update npm dependencies
+        run: npm update
       - name: Exécution de PHPUnit
         run: composer test
